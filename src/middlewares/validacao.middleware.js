@@ -1,16 +1,8 @@
-import { cursos } from "../dados/cursos.js";
-
 export function validarNovoCurso(req, res, next) {
   const novoCurso = req.body;
-  const { id, nome, cargaHoraria, nivel, preco, ativo } = novoCurso;
+  const { nome, cargaHoraria, nivel, preco, ativo } = novoCurso;
   const erros = [];
 
-  if (!id || id <= 0 || !Number.isInteger(id)) {
-    erros.push("O id do curso deve ser um número inteiro positivo.");
-  }
-  if (cursos.some((c) => c.id === id)) {
-    erros.push("Já existe um curso cadastrado com esse ID.");
-  }
   if (
     typeof nome !== "string" ||
     nome.trim().length < 3 ||
@@ -27,7 +19,7 @@ export function validarNovoCurso(req, res, next) {
   }
   if (!["BASICO", "INTERMEDIARIO", "AVANCADO"].includes(nivel)) {
     erros.push(
-      "O nível do curso deve ser 'BASICO', 'INTERMEDIARIO' ou 'AVANCADO'."
+      "O nível do curso deve ser 'BASICO', 'INTERMEDIARIO' ou 'AVANCADO'.",
     );
   }
   if (!Number.isInteger(preco) || preco <= 0) {
@@ -65,7 +57,7 @@ export function validarAtualizacaoCurso(req, res, next) {
   }
   if (!["BASICO", "INTERMEDIARIO", "AVANCADO"].includes(nivel)) {
     erros.push(
-      "O nível do curso deve ser 'BASICO', 'INTERMEDIARIO' ou 'AVANCADO'."
+      "O nível do curso deve ser 'BASICO', 'INTERMEDIARIO' ou 'AVANCADO'.",
     );
   }
   if (!Number.isInteger(preco) || preco <= 0) {
@@ -79,5 +71,22 @@ export function validarAtualizacaoCurso(req, res, next) {
     return res.status(400).json({ errors: erros });
   }
 
+  next();
+}
+
+const CODIGO = /^[A-Z]{2,4}-\d{3}$/;
+const SEMESTRE = /^\d{4}\.[12]$/;
+export function validarCriacaoTurma(req, res, next) {
+  const { codigo, semestre, vagas, cursoId } = req.body;
+  const erros = [];
+  if (typeof codigo !== "string" || !CODIGO.test(codigo))
+    erros.push("codigo deve seguir o formato AA-000(ex.: POO - 101)");
+  if (typeof semestre !== "string" || !SEMESTRE.test(semestre))
+    erros.push("semestre deve seguir o formato AAAA.N(ex.: 2026.1)");
+  if (!Number.isInteger(vagas) || vagas < 1 || vagas > 60)
+    erros.push("vagas deve ser um inteiro entre 1 e 60");
+  if (!Number.isInteger(cursoId) || cursoId < 1)
+    erros.push("cursoId deve ser um inteiro válido");
+  if (erros.length > 0) return res.status(400).json({ erros });
   next();
 }

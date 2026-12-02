@@ -1,14 +1,26 @@
 import { Router } from "express";
-import { listarCursos, buscarCursoPorId, criarCurso, atualizarCurso } from "../controllers/cursos.controller.js";
 
-import { validarNovoCurso, validarAtualizacaoCurso } from "../middlewares/validacao.middleware.js";
+import { CursosService } from "../services/cursos.services.js";
+import { CursosRepositoryPrisma } from "../repositories/cursos.repository.prisma.js";
+import { CursosController } from "../controllers/cursos.controller.js";
+import {
+  validarNovoCurso,
+  validarAtualizacaoCurso,
+} from "../middlewares/validacao.middleware.js";
 
-const router = Router(); // um mini-app só de rotas
+const cursosRepository = new CursosRepositoryPrisma();
+const cursosService = new CursosService(cursosRepository);
+const cursosController = new CursosController(cursosService);
 
-router.get("/cursos", listarCursos);
-router.get("/cursos/:id", buscarCursoPorId);
-router.post("/cursos", validarNovoCurso, criarCurso);
-router.put("/cursos/:id", validarAtualizacaoCurso, atualizarCurso);
+const router = Router();
+
+router.get("/", (req, res) => cursosController.listarCursos(req, res));
+router.get("/:id", (req, res) => cursosController.buscarCursoPorId(req, res));
+router.post("/", validarNovoCurso, (req, res) =>
+  cursosController.criarCurso(req, res),
+);
+router.put("/:id", validarAtualizacaoCurso, (req, res) =>
+  cursosController.atualizarCurso(req, res),
+);
 
 export { router as cursosRouter };
-

@@ -1,9 +1,6 @@
-import { CursosService } from "../services/cursos.services.js";
-
-
 export class CursosController {
-  constructor() {
-    this.cursosService = new CursosService();
+  constructor(cursosService) {
+    this.cursosService = cursosService;
   }
 
   async listarCursos(req, resp) {
@@ -12,19 +9,32 @@ export class CursosController {
 
   async buscarCursoPorId(req, res) {
     const id = Number(req.params.id);
-    res.json(await this.cursosService.buscarPorId(id));
+    const curso = await this.cursosService.buscarPorId(id);
+    if (!curso) {
+      return res.status(404).json({ error: "Curso não encontrado" });
+    }
+    res.json(curso);
   }
 
   async criarCurso(req, res) {
-    const dados = req.body;
-    const novo = await this.cursosService.criar(dados);
-    res.status(201).json(novo);
+    try {
+      const dados = req.body;
+      const novo = await this.cursosService.criar(dados);
+      res.status(201).json(novo);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
   }
 
   async atualizarCurso(req, res) {
-    const id = Number(req.params.id);
-    const dados = req.body;
-    const atualizado = await this.cursosService.atualizar(id, dados);
-    res.json(atualizado);
+    try {
+      const id = Number(req.params.id);
+      const dados = req.body;
+      const atualizado = await this.cursosService.atualizar(id, dados);
+      res.json(atualizado);
+    } catch (error) {
+      const status = error.message === "Curso não encontrado" ? 404 : 400;
+      res.status(status).json({ error: error.message });
+    }
   }
 }

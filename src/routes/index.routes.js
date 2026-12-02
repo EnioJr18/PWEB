@@ -1,8 +1,9 @@
 import { Router } from "express";
 import { cursosRouter } from "./cursos.routes.js";
+import { turmasRouter } from "./turmas.routes.js";
 
-const routes = Router();
+const router = Router();
+router.use("/cursos", cursosRouter);
+router.use("/turmas", turmasRouter);
 
-routes.use(cursosRouter);
-
-export default routes;
+export default router;
