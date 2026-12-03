@@ -1,0 +1,45 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">PAINEL ACADÊMICO</p>
+    <h1>Cursos</h1>
+    <p class="muted">Consulte os cursos cadastrados e suas respectivas turmas.</p>
+  </div>
+  <a class="button primary" href="/cursos/novo">+ Novo curso</a>
+</section>
+
+<% if (!cursos.length) { %>
+  <div class="empty-state">Nenhum curso cadastrado ainda.</div>
+<% } %>
+
+<div class="course-list">
+  <% cursos.forEach(function (curso) { %>
+    <article class="course-card">
+      <div class="course-header">
+        <div>
+          <span class="pill <%= curso.ativo ? 'active' : 'inactive' %>"><%= curso.ativo ? 'Ativo' : 'Inativo' %></span>
+          <h2><%= curso.nome %></h2>
+          <p class="muted"><%= curso.nivel %> · <%= curso.cargaHoraria %> horas · R$ <%= Number(curso.preco).toFixed(2) %></p>
+        </div>
+        <div class="actions">
+          <a class="button secondary" href="/cursos/<%= curso.id %>/editar">Editar</a>
+          <form method="POST" action="/cursos/<%= curso.id %>?_method=DELETE" onsubmit="return confirm('Tem certeza de que deseja excluir este curso?')">
+            <button class="button danger" type="submit">Excluir</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="turmas-block">
+        <h3>Turmas</h3>
+        <% if (curso.turmas && curso.turmas.length) { %>
+          <ul class="turma-list">
+            <% curso.turmas.forEach(function (turma) { %>
+              <li><strong><%= turma.codigo %></strong><span><%= turma.semestre %></span><span><%= turma.vagas %> vagas</span></li>
+            <% }); %>
+          </ul>
+        <% } else { %>
+          <p class="muted">Este curso ainda não possui turmas.</p>
+        <% } %>
+      </div>
+    </article>
+  <% }); %>
+</div>

@@ -1,0 +1,31 @@
+<section class="form-page">
+  <p class="eyebrow">CADASTRO</p>
+  <h1>Novo curso</h1>
+  <p class="muted">Preencha os dados para cadastrar um curso.</p>
+
+  <form class="form-card" method="POST" action="/cursos">
+    <label>Nome do curso
+      <input name="nome" minlength="3" maxlength="80" value="<%= dados.nome || '' %>" required>
+    </label>
+    <label>Carga horária
+      <input name="cargaHoraria" type="number" min="20" max="400" value="<%= dados.cargaHoraria ?? '' %>" required>
+    </label>
+    <label>Nível
+      <select name="nivel" required>
+        <% ["BASICO", "INTERMEDIARIO", "AVANCADO"].forEach(function (nivel) { %>
+          <option value="<%= nivel %>" <%= dados.nivel === nivel ? 'selected' : '' %>><%= nivel %></option>
+        <% }); %>
+      </select>
+    </label>
+    <label>Preço (R$)
+      <input name="preco" type="number" min="0" step="0.01" value="<%= dados.preco ?? '' %>" required>
+    </label>
+    <label class="checkbox-label">
+      <input name="ativo" type="checkbox" value="true" <%= dados.ativo ? 'checked' : '' %>> Curso ativo
+    </label>
+    <div class="form-actions">
+      <a class="button secondary" href="/">Cancelar</a>
+      <button class="button primary" type="submit">Salvar curso</button>
+    </div>
+  </form>
+</section>

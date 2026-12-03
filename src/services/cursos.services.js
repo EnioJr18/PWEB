@@ -1,37 +1,64 @@
+import { AppError } from "../utils/AppError.js";
+
 export class CursosService {
   constructor(cursosRepository) {
     this.cursosRepository = cursosRepository;
   }
 
   async listarTodos() {
-    return await this.cursosRepository.listarTodos();
+    return this.cursosRepository.listarTodos();
+  }
+
+  async listarComTurmas() {
+    return this.cursosRepository.listarComTurmas();
   }
 
   async buscarPorId(id) {
-    return await this.cursosRepository.buscarPorId(id);
+    const curso = await this.cursosRepository.buscarPorId(id);
+    if (!curso) throw new AppError("Curso não encontrado", 404);
+    return curso;
   }
 
   async buscarPorNome(nome) {
-    return await this.cursosRepository.buscarPorNome(nome);
+    return this.cursosRepository.buscarPorNome(nome);
   }
 
   async criar(dados) {
-    const cursoExistente = await this.cursosRepository.buscarPorNome(
-      dados.nome,
-    );
-    if (cursoExistente) {
-      throw new Error(`Curso com nome "${dados.nome}" já existe.`);
+    if (await this.cursosRepository.buscarPorNome(dados.nome)) {
+      throw new AppError(`Já existe um curso com esse nome`, 409);
     }
     if (dados.ativo && dados.preco === 0) {
-      throw new Error(`Curso ativo não pode ter preço zero.`);
+      throw new AppError("Curso ativo não pode ter preço zero", 422);
     }
-    return await this.cursosRepository.criar(dados);
+    return this.cursosRepository.criar(dados);
   }
 
   async atualizar(id, dados) {
-    if (dados.ativo && dados.preco === 0) {
-      throw new Error(`Curso ativo não pode ter preço zero.`);
+    const curso = await this.buscarPorId(id);
+
+    if (dados.nome && dados.nome.trim().toLowerCase() !== curso.nome.trim().toLowerCase()) {
+      const existente = await this.cursosRepository.buscarPorNome(dados.nome);
+      if (existente) throw new AppError("Já existe um curso com esse nome", 409);
     }
-    return await this.cursosRepository.atualizar(id, dados);
+
+    if (dados.ativo === false && (await this.cursosRepository.contarTurmas(id)) > 0) {
+      throw new AppError("Não é possível desativar um curso que já tem turmas", 422);
+    }
+
+    const ativoFinal = dados.ativo ?? curso.ativo;
+    const precoFinal = dados.preco ?? curso.preco;
+    if (ativoFinal && precoFinal === 0) {
+      throw new AppError("Curso ativo não pode ter preço zero", 422);
+    }
+
+    return this.cursosRepository.atualizar(id, dados);
+  }
+
+  async remover(id) {
+    await this.buscarPorId(id);
+    if ((await this.cursosRepository.contarTurmas(id)) > 0) {
+      throw new AppError("Não é possível excluir um curso com turmas", 409);
+    }
+    return this.cursosRepository.remover(id);
   }
 }

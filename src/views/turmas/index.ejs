@@ -1,0 +1,8 @@
+<section class="page-heading"><div><p class="eyebrow">CADASTROS</p><h1>Turmas</h1><p class="muted">Turmas vinculadas aos cursos.</p></div><a class="button primary" href="/turmas/nova">+ Nova turma</a></section>
+<div class="table-card">
+  <% if (!turmas.length) { %><p class="muted">Nenhuma turma cadastrada.</p><% } else { %>
+    <div class="table-scroll"><table><thead><tr><th>Código</th><th>Semestre</th><th>Curso</th><th>Vagas</th><th>Ações</th></tr></thead><tbody>
+      <% turmas.forEach(function (turma) { %><tr><td><strong><%= turma.codigo %></strong></td><td><%= turma.semestre %></td><td><%= turma.curso.nome %></td><td><%= turma.vagas %></td><td><div class="actions"><a class="button secondary small" href="/turmas/<%= turma.id %>/editar">Editar</a><form method="POST" action="/turmas/<%= turma.id %>?_method=DELETE" onsubmit="return confirm('Excluir esta turma?')"><button class="button danger small" type="submit">Excluir</button></form></div></td></tr><% }); %>
+    </tbody></table></div>
+  <% } %>
+</div>

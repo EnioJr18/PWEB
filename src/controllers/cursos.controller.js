@@ -3,38 +3,38 @@ export class CursosController {
     this.cursosService = cursosService;
   }
 
-  async listarCursos(req, resp) {
-    resp.json(await this.cursosService.listarTodos());
-  }
-
-  async buscarCursoPorId(req, res) {
-    const id = Number(req.params.id);
-    const curso = await this.cursosService.buscarPorId(id);
-    if (!curso) {
-      return res.status(404).json({ error: "Curso não encontrado" });
-    }
-    res.json(curso);
-  }
-
-  async criarCurso(req, res) {
+  async listarCursos(req, res, next) {
     try {
-      const dados = req.body;
-      const novo = await this.cursosService.criar(dados);
+      res.json(await this.cursosService.listarTodos());
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async buscarCursoPorId(req, res, next) {
+    try {
+      const curso = await this.cursosService.buscarPorId(Number(req.params.id));
+      res.json(curso);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async criarCurso(req, res, next) {
+    try {
+      const novo = await this.cursosService.criar(req.body);
       res.status(201).json(novo);
     } catch (error) {
-      res.status(400).json({ error: error.message });
+      next(error);
     }
   }
 
-  async atualizarCurso(req, res) {
+  async atualizarCurso(req, res, next) {
     try {
-      const id = Number(req.params.id);
-      const dados = req.body;
-      const atualizado = await this.cursosService.atualizar(id, dados);
+      const atualizado = await this.cursosService.atualizar(Number(req.params.id), req.body);
       res.json(atualizado);
     } catch (error) {
-      const status = error.message === "Curso não encontrado" ? 404 : 400;
-      res.status(status).json({ error: error.message });
+      next(error);
     }
   }
 }

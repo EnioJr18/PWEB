@@ -1,0 +1,8 @@
+<section class="form-page"><p class="eyebrow">EDIÇÃO</p><h1>Editar aluno</h1><p class="muted">Atualize os dados do aluno.</p>
+<form class="form-card" method="POST" action="/alunos/<%= dados.id %>?_method=PUT">
+  <label>Nome<input name="nome" minlength="3" maxlength="80" value="<%= dados.nome %>" required></label>
+  <label>E-mail<input name="email" type="email" value="<%= dados.email %>" required></label>
+  <label>Matrícula (10 dígitos)<input name="matricula" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" value="<%= dados.matricula %>" required></label>
+  <label>Data de nascimento<input name="dataNascimento" type="date" value="<%= dados.dataNascimento %>" required></label>
+  <div class="form-actions"><a class="button secondary" href="/alunos">Cancelar</a><button class="button primary" type="submit">Salvar alterações</button></div>
+</form></section>

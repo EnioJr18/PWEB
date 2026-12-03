@@ -1,0 +1,32 @@
+<section class="form-page">
+  <p class="eyebrow">MATRÍCULA</p>
+  <h1>Nova matrícula</h1>
+  <p class="muted">Selecione o aluno e a turma para realizar a matrícula.</p>
+
+  <form class="form-card" method="POST" action="/matriculas">
+    <% if (!alunos.length || !turmas.length) { %>
+      <div class="alert error">É necessário ter pelo menos um aluno e uma turma cadastrados. Cadastre-os pela API antes de continuar.</div>
+    <% } %>
+
+    <label>Aluno
+      <select name="alunoId" required <%= !alunos.length ? 'disabled' : '' %>>
+        <option value="">Selecione um aluno</option>
+        <% alunos.forEach(function (aluno) { %>
+          <option value="<%= aluno.id %>" <%= Number(dados.alunoId) === aluno.id ? 'selected' : '' %>><%= aluno.nome %> (<%= aluno.matricula %>)</option>
+        <% }); %>
+      </select>
+    </label>
+    <label>Turma
+      <select name="turmaId" required <%= !turmas.length ? 'disabled' : '' %>>
+        <option value="">Selecione uma turma</option>
+        <% turmas.forEach(function (turma) { %>
+          <option value="<%= turma.id %>" <%= Number(dados.turmaId) === turma.id ? 'selected' : '' %>><%= turma.codigo %> · <%= turma.semestre %> — <%= turma.curso.nome %></option>
+        <% }); %>
+      </select>
+    </label>
+    <div class="form-actions">
+      <a class="button secondary" href="/">Cancelar</a>
+      <button class="button primary" type="submit" <%= (!alunos.length || !turmas.length) ? 'disabled' : '' %>>Matricular aluno</button>
+    </div>
+  </form>
+</section>

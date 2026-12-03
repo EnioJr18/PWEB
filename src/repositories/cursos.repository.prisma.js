@@ -2,36 +2,40 @@ import { prisma } from "../config/database.js";
 
 export class CursosRepositoryPrisma {
   async listarTodos() {
-    return await prisma.curso.findMany();
+    return prisma.curso.findMany({ orderBy: { id: "asc" } });
+  }
+
+  async listarComTurmas() {
+    return prisma.curso.findMany({
+      orderBy: { id: "asc" },
+      include: { turmas: { orderBy: { id: "asc" } } },
+    });
   }
 
   async buscarPorId(id) {
-    return await prisma.curso.findUnique({
-      where: { id },
-    });
+    return prisma.curso.findUnique({ where: { id } });
   }
 
   async buscarPorNome(nome) {
     const alvo = nome.trim().toLowerCase();
     const cursos = await prisma.curso.findMany();
-    return cursos.find((c) => c.nome.trim().toLowerCase() === alvo) ?? null;
+    return cursos.find((curso) => curso.nome.trim().toLowerCase() === alvo) ?? null;
+  }
+
+  async contarTurmas(id) {
+    return prisma.turma.count({ where: { cursoId: id } });
   }
 
   async criar(dados) {
-    return await prisma.curso.create({
-      data: dados,
-    });
+    return prisma.curso.create({ data: dados });
   }
 
   async atualizar(id, dados) {
-    const existente = await this.buscarPorId(id);
-    if (!existente) {
-      throw new Error("Curso não encontrado");
-    }
+    return prisma.curso.update({ where: { id }, data: dados });
+  }
 
-    return await prisma.curso.update({
-      where: { id },
-      data: dados,
-    });
+  async remover(id) {
+    await prisma.curso.delete({ where: { id } });
+    return true;
   }
 }
