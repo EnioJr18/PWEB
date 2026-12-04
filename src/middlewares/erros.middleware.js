@@ -1,10 +1,8 @@
-import { AppError } from "../utils/AppError.js";
-
 export const middlewareDeErros = (err, req, res, next) => {
-  const status = err instanceof AppError ? err.statusCode : 500;
-  const mensagem = err instanceof AppError ? err.message : "Erro interno do servidor";
+  const status = err.statusCode || err.status || 500;
+  const mensagem = status < 500 ? err.message : "Erro interno do servidor";
 
-  if (!(err instanceof AppError)) {
+  if (status >= 500) {
     console.error(err);
   }
 

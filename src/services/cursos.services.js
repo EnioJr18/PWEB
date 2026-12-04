@@ -1,5 +1,3 @@
-import { AppError } from "../utils/AppError.js";
-
 export class CursosService {
   constructor(cursosRepository) {
     this.cursosRepository = cursosRepository;
@@ -15,7 +13,7 @@ export class CursosService {
 
   async buscarPorId(id) {
     const curso = await this.cursosRepository.buscarPorId(id);
-    if (!curso) throw new AppError("Curso não encontrado", 404);
+    if (!curso) throw Object.assign(new Error("Curso não encontrado"), { statusCode: 404 });
     return curso;
   }
 
@@ -25,10 +23,10 @@ export class CursosService {
 
   async criar(dados) {
     if (await this.cursosRepository.buscarPorNome(dados.nome)) {
-      throw new AppError(`Já existe um curso com esse nome`, 409);
+      throw Object.assign(new Error(`Já existe um curso com esse nome`), { statusCode: 409 });
     }
     if (dados.ativo && dados.preco === 0) {
-      throw new AppError("Curso ativo não pode ter preço zero", 422);
+      throw Object.assign(new Error("Curso ativo não pode ter preço zero"), { statusCode: 422 });
     }
     return this.cursosRepository.criar(dados);
   }
@@ -38,17 +36,17 @@ export class CursosService {
 
     if (dados.nome && dados.nome.trim().toLowerCase() !== curso.nome.trim().toLowerCase()) {
       const existente = await this.cursosRepository.buscarPorNome(dados.nome);
-      if (existente) throw new AppError("Já existe um curso com esse nome", 409);
+      if (existente) throw Object.assign(new Error("Já existe um curso com esse nome"), { statusCode: 409 });
     }
 
     if (dados.ativo === false && (await this.cursosRepository.contarTurmas(id)) > 0) {
-      throw new AppError("Não é possível desativar um curso que já tem turmas", 422);
+      throw Object.assign(new Error("Não é possível desativar um curso que já tem turmas"), { statusCode: 422 });
     }
 
     const ativoFinal = dados.ativo ?? curso.ativo;
     const precoFinal = dados.preco ?? curso.preco;
     if (ativoFinal && precoFinal === 0) {
-      throw new AppError("Curso ativo não pode ter preço zero", 422);
+      throw Object.assign(new Error("Curso ativo não pode ter preço zero"), { statusCode: 422 });
     }
 
     return this.cursosRepository.atualizar(id, dados);
@@ -57,7 +55,7 @@ export class CursosService {
   async remover(id) {
     await this.buscarPorId(id);
     if ((await this.cursosRepository.contarTurmas(id)) > 0) {
-      throw new AppError("Não é possível excluir um curso com turmas", 409);
+      throw Object.assign(new Error("Não é possível excluir um curso com turmas"), { statusCode: 409 });
     }
     return this.cursosRepository.remover(id);
   }

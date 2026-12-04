@@ -1,16 +1,64 @@
-<section class="page-heading"><div><p class="eyebrow">RELACIONAMENTO N-N</p><h1>Matrículas</h1><p class="muted">Consulte as matrículas e atualize notas e situações.</p></div><a class="button primary" href="/matriculas/nova">+ Nova matrícula</a></section>
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">RELACIONAMENTO N-N</p>
+    <h1>Matrículas</h1>
+    <p class="muted">Consulte as matrículas e atualize notas e situações.</p>
+  </div><a class="button primary" href="/matriculas/nova">+ Nova matrícula</a>
+</section>
 <div class="table-card">
-  <% if (!matriculas.length) { %><p class="muted">Nenhuma matrícula cadastrada.</p><% } else { %>
-    <div class="table-scroll"><table><thead><tr><th>Aluno</th><th>Turma</th><th>Curso</th><th>Nota</th><th>Situação</th><th>Atualizar</th></tr></thead><tbody>
-      <% matriculas.forEach(function (m) { %><tr><td><strong><%= m.aluno.nome %></strong></td><td><%= m.turma.codigo %> · <%= m.turma.semestre %></td><td><%= m.turma.curso.nome %></td><td><%= m.nota === null ? '—' : m.nota %></td><td><span class="pill <%= m.situacao === 'APROVADO' ? 'active' : 'inactive' %>"><%= m.situacao %></span></td><td>
-        <% if (m.situacao === 'TRANCADO') { %><span class="muted">Matrícula trancada</span><% } else { %>
-          <form class="inline-grade" method="POST" action="/matriculas/<%= m.id %>/nota?_method=PATCH">
-            <input aria-label="Nota" name="nota" type="number" min="0" max="10" step="0.1" value="<%= m.nota ?? '' %>" placeholder="Nota">
-            <select aria-label="Situação" name="situacao"><% ["CURSANDO", "APROVADO", "REPROVADO", "TRANCADO"].forEach(function (s) { %><option value="<%= s %>" <%= m.situacao === s ? 'selected' : '' %>><%= s %></option><% }); %></select>
-            <button class="button primary small" type="submit">Salvar</button>
-          </form>
-        <% } %>
-      </td></tr><% }); %>
-    </tbody></table></div>
-  <% } %>
+  <% if (!matriculas.length) { %>
+    <p class="muted">Nenhuma matrícula cadastrada.</p>
+    <% } else { %>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Aluno</th>
+              <th>Turma</th>
+              <th>Curso</th>
+              <th>Nota</th>
+              <th>Situação</th>
+              <th>Atualizar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% matriculas.forEach(function (m) { %>
+              <tr>
+                <td><strong>
+                    <%= m.aluno.nome %>
+                  </strong></td>
+                <td>
+                  <%= m.turma.codigo %> · <%= m.turma.semestre %>
+                </td>
+                <td>
+                  <%= m.turma.curso.nome %>
+                </td>
+                <td>
+                  <%= m.nota===null ? '—' : m.nota %>
+                </td>
+                <td><span class="pill <%= m.situacao === 'APROVADO' ? 'active' : 'inactive' %>">
+                    <%= m.situacao %>
+                  </span></td>
+                <td>
+                  <% if (m.situacao==='TRANCADO' ) { %><span class="muted">Matrícula trancada</span>
+                    <% } else { %>
+                      <form class="inline-grade" method="POST" action="/matriculas/<%= m.id %>/nota?_method=PATCH">
+                        <input aria-label="Nota" name="nota" type="number" min="0" max="10" step="0.1"
+                          value="<%= m.nota ?? '' %>" placeholder="Nota">
+                        <select aria-label="Situação" name="situacao">
+                          <% ["CURSANDO", "APROVADO" , "REPROVADO" , "TRANCADO" ].forEach(function (s) { %>
+                            <option value="<%= s %>" <%=m.situacao===s ? 'selected' : '' %>><%= s %>
+                            </option>
+                            <% }); %>
+                        </select>
+                        <button class="button primary small" type="submit">Salvar</button>
+                      </form>
+                      <% } %>
+                </td>
+              </tr>
+              <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
 </div>

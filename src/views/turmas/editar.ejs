@@ -1,8 +1,20 @@
-<section class="form-page"><p class="eyebrow">EDIÇÃO</p><h1>Editar turma</h1><p class="muted">Atualize os dados da turma.</p>
-<form class="form-card" method="POST" action="/turmas/<%= dados.id %>?_method=PUT">
-  <label>Código<input name="codigo" pattern="[A-Z]{2,4}-[0-9]{3}" value="<%= dados.codigo %>" required></label>
-  <label>Semestre<input name="semestre" pattern="[0-9]{4}\.[12]" value="<%= dados.semestre %>" required></label>
-  <label>Quantidade de vagas<input name="vagas" type="number" min="1" max="60" value="<%= dados.vagas %>" required></label>
-  <label>Curso<select name="cursoId" required><option value="">Selecione um curso ativo</option><% cursos.filter(c => c.ativo).forEach(function (curso) { %><option value="<%= curso.id %>" <%= Number(dados.cursoId) === curso.id ? 'selected' : '' %>><%= curso.nome %></option><% }); %></select></label>
-  <div class="form-actions"><a class="button secondary" href="/turmas">Cancelar</a><button class="button primary" type="submit">Salvar alterações</button></div>
-</form></section>
+<section class="form-page">
+  <p class="eyebrow">EDIÇÃO</p>
+  <h1>Editar turma</h1>
+  <p class="muted">Atualize os dados da turma.</p>
+  <form class="form-card" method="POST" action="/turmas/<%= dados.id %>?_method=PUT">
+    <label>Código<input name="codigo" pattern="[A-Z]{2,4}-[0-9]{3}" value="<%= dados.codigo %>" required></label>
+    <label>Semestre<input name="semestre" pattern="[0-9]{4}\.[12]" value="<%= dados.semestre %>" required></label>
+    <label>Quantidade de vagas<input name="vagas" type="number" min="1" max="60" value="<%= dados.vagas %>"
+        required></label>
+    <label>Curso<select name="cursoId" required>
+        <option value="">Selecione um curso ativo</option>
+        <% cursos.filter(c=> c.ativo).forEach(function (curso) { %><option value="<%= curso.id %>"
+            <%=Number(dados.cursoId)===curso.id ? 'selected' : '' %>><%= curso.nome %>
+          </option>
+          <% }); %>
+      </select></label>
+    <div class="form-actions"><a class="button secondary" href="/turmas">Cancelar</a><button class="button primary"
+        type="submit">Salvar alterações</button></div>
+  </form>
+</section>

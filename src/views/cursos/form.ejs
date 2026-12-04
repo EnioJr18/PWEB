@@ -12,16 +12,17 @@
     </label>
     <label>Nível
       <select name="nivel" required>
-        <% ["BASICO", "INTERMEDIARIO", "AVANCADO"].forEach(function (nivel) { %>
-          <option value="<%= nivel %>" <%= dados.nivel === nivel ? 'selected' : '' %>><%= nivel %></option>
-        <% }); %>
+        <% ["BASICO", "INTERMEDIARIO" , "AVANCADO" ].forEach(function (nivel) { %>
+          <option value="<%= nivel %>" <%=dados.nivel===nivel ? 'selected' : '' %>><%= nivel %>
+          </option>
+          <% }); %>
       </select>
     </label>
     <label>Preço (R$)
       <input name="preco" type="number" min="0" step="0.01" value="<%= dados.preco ?? '' %>" required>
     </label>
     <label class="checkbox-label">
-      <input name="ativo" type="checkbox" value="true" <%= dados.ativo ? 'checked' : '' %>> Curso ativo
+      <input name="ativo" type="checkbox" value="true" <%=dados.ativo ? 'checked' : '' %>> Curso ativo
     </label>
     <div class="form-actions">
       <a class="button secondary" href="/">Cancelar</a>

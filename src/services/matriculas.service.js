@@ -1,5 +1,3 @@
-import { AppError } from "../utils/AppError.js";
-
 const SITUACOES = ["CURSANDO", "APROVADO", "REPROVADO", "TRANCADO"];
 
 export class MatriculasService {
@@ -15,21 +13,21 @@ export class MatriculasService {
 
   async criar(dados) {
     const aluno = await this.alunosRepository.buscarPorId(dados.alunoId);
-    if (!aluno) throw new AppError("Aluno não encontrado", 404);
+    if (!aluno) throw Object.assign(new Error("Aluno não encontrado"), { statusCode: 404 });
 
     const turma = await this.turmasRepository.buscarPorId(dados.turmaId);
-    if (!turma) throw new AppError("Turma não encontrada", 404);
+    if (!turma) throw Object.assign(new Error("Turma não encontrada"), { statusCode: 404 });
     if (!turma.curso.ativo) {
-      throw new AppError("Não é possível matricular em turma de curso inativo", 422);
+      throw Object.assign(new Error("Não é possível matricular em turma de curso inativo"), { statusCode: 422 });
     }
 
     if (await this.repository.buscarPorAlunoTurma(dados.alunoId, dados.turmaId)) {
-      throw new AppError("Aluno já matriculado nesta turma", 409);
+      throw Object.assign(new Error("Aluno já matriculado nesta turma"), { statusCode: 409 });
     }
 
     const ativas = await this.repository.contarAtivasNaTurma(dados.turmaId);
     if (ativas >= turma.vagas) {
-      throw new AppError("Turma sem vagas disponíveis", 422);
+      throw Object.assign(new Error("Turma sem vagas disponíveis"), { statusCode: 422 });
     }
 
     return this.repository.criar({
@@ -41,19 +39,19 @@ export class MatriculasService {
 
   async lancarNota(id, { nota, situacao }) {
     const matricula = await this.repository.buscarPorId(id);
-    if (!matricula) throw new AppError("Matrícula não encontrada", 404);
+    if (!matricula) throw Object.assign(new Error("Matrícula não encontrada"), { statusCode: 404 });
 
     if (matricula.situacao === "TRANCADO") {
-      throw new AppError("Não é possível lançar nota em matrícula trancada", 422);
+      throw Object.assign(new Error("Não é possível lançar nota em matrícula trancada"), { statusCode: 422 });
     }
     if (situacao !== undefined && !SITUACOES.includes(situacao)) {
-      throw new AppError("Situação da matrícula inválida", 400);
+      throw Object.assign(new Error("Situação da matrícula inválida"), { statusCode: 400 });
     }
 
     const novaSituacao = situacao ?? matricula.situacao;
     const notaFinal = nota ?? matricula.nota;
     if (novaSituacao === "APROVADO" && (notaFinal ?? 0) < 6) {
-      throw new AppError("Aprovação exige nota maior ou igual a 6", 422);
+      throw Object.assign(new Error("Aprovação exige nota maior ou igual a 6"), { statusCode: 422 });
     }
 
     return this.repository.atualizar(id, { nota: notaFinal, situacao: novaSituacao });

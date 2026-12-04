@@ -7,8 +7,6 @@ import { CursosService } from "../services/cursos.services.js";
 import { AlunosService } from "../services/alunos.service.js";
 import { TurmasService } from "../services/turmas.service.js";
 import { MatriculasService } from "../services/matriculas.service.js";
-import { AppError } from "../utils/AppError.js";
-
 const cursosRepo = new CursosRepositoryPrisma();
 const alunosRepo = new AlunosRepositoryPrisma();
 const turmasRepo = new TurmasRepositoryPrisma();
@@ -40,7 +38,7 @@ function validarCurso(dados) {
     !Number.isInteger(dados.cargaHoraria) || dados.cargaHoraria < 20 || dados.cargaHoraria > 400 ||
     !["BASICO", "INTERMEDIARIO", "AVANCADO"].includes(dados.nivel) ||
     !Number.isFinite(dados.preco) || dados.preco < 0
-  ) throw new AppError("Preencha os campos do curso corretamente", 400);
+  ) throw Object.assign(new Error("Preencha os campos do curso corretamente"), { statusCode: 400 });
 }
 
 function normalizarAluno(body) {
@@ -54,16 +52,16 @@ function normalizarAluno(body) {
 
 function validarAluno(dados) {
   if (dados.nome.length < 3 || dados.nome.length > 80) {
-    throw new AppError("nome deve ter de 3 a 80 caracteres", 400);
+    throw Object.assign(new Error("nome deve ter de 3 a 80 caracteres"), { statusCode: 400 });
   }
-  if (!EMAIL.test(dados.email)) throw new AppError("Informe um e-mail válido", 400);
-  if (!/^\d{10}$/.test(dados.matricula)) throw new AppError("matrícula deve ter 10 dígitos", 400);
+  if (!EMAIL.test(dados.email)) throw Object.assign(new Error("Informe um e-mail válido"), { statusCode: 400 });
+  if (!/^\d{10}$/.test(dados.matricula)) throw Object.assign(new Error("matrícula deve ter 10 dígitos"), { statusCode: 400 });
   const nascimento = new Date(dados.dataNascimento);
   if (!dados.dataNascimento || Number.isNaN(nascimento.getTime())) {
-    throw new AppError("Informe uma data de nascimento válida", 400);
+    throw Object.assign(new Error("Informe uma data de nascimento válida"), { statusCode: 400 });
   }
   const idade = Math.floor((Date.now() - nascimento.getTime()) / (365.25 * 24 * 3600 * 1000));
-  if (idade < 15) throw new AppError("Aluno deve ter ao menos 15 anos", 400);
+  if (idade < 15) throw Object.assign(new Error("Aluno deve ter ao menos 15 anos"), { statusCode: 400 });
 }
 
 function normalizarTurma(body) {
@@ -76,12 +74,12 @@ function normalizarTurma(body) {
 }
 
 function validarTurma(dados) {
-  if (!CODIGO.test(dados.codigo)) throw new AppError("Código deve seguir o formato AA-000 (ex.: POO-101)", 400);
-  if (!SEMESTRE.test(dados.semestre)) throw new AppError("Semestre deve seguir o formato AAAA.N (ex.: 2026.2)", 400);
+  if (!CODIGO.test(dados.codigo)) throw Object.assign(new Error("Código deve seguir o formato AA-000 (ex.: POO-101)"), { statusCode: 400 });
+  if (!SEMESTRE.test(dados.semestre)) throw Object.assign(new Error("Semestre deve seguir o formato AAAA.N (ex.: 2026.2)"), { statusCode: 400 });
   if (!Number.isInteger(dados.vagas) || dados.vagas < 1 || dados.vagas > 60) {
-    throw new AppError("Vagas deve ser um inteiro entre 1 e 60", 400);
+    throw Object.assign(new Error("Vagas deve ser um inteiro entre 1 e 60"), { statusCode: 400 });
   }
-  if (!Number.isInteger(dados.cursoId) || dados.cursoId < 1) throw new AppError("Selecione um curso válido", 400);
+  if (!Number.isInteger(dados.cursoId) || dados.cursoId < 1) throw Object.assign(new Error("Selecione um curso válido"), { statusCode: 400 });
 }
 
 function dataParaInput(data) {
@@ -114,7 +112,7 @@ router.post("/cursos", async (req, res, next) => {
     req.flash("sucesso", "Curso criado com sucesso");
     res.redirect("/");
   } catch (error) {
-    if (error instanceof AppError) return flashErro(res, "cursos/form", dados, error);
+    if (error.statusCode) return flashErro(res, "cursos/form", dados, error);
     next(error);
   }
 });
@@ -135,7 +133,7 @@ router.put("/cursos/:id", async (req, res, next) => {
     req.flash("sucesso", "Curso atualizado");
     res.redirect("/");
   } catch (error) {
-    if (error instanceof AppError) return flashErro(res, "cursos/editar", { id, ...dados }, error);
+    if (error.statusCode) return flashErro(res, "cursos/editar", { id, ...dados }, error);
     next(error);
   }
 });
@@ -146,7 +144,7 @@ router.delete("/cursos/:id", async (req, res, next) => {
     req.flash("sucesso", "Curso excluído");
     res.redirect("/");
   } catch (error) {
-    if (error instanceof AppError) { req.flash("erro", error.message); return res.redirect("/"); }
+    if (error.statusCode) { req.flash("erro", error.message); return res.redirect("/"); }
     next(error);
   }
 });
@@ -167,7 +165,7 @@ router.post("/alunos", async (req, res, next) => {
     req.flash("sucesso", "Aluno cadastrado com sucesso");
     res.redirect("/alunos");
   } catch (error) {
-    if (error instanceof AppError) return flashErro(res, "alunos/form", dados, error);
+    if (error.statusCode) return flashErro(res, "alunos/form", dados, error);
     next(error);
   }
 });
@@ -189,7 +187,7 @@ router.put("/alunos/:id", async (req, res, next) => {
     req.flash("sucesso", "Aluno atualizado");
     res.redirect("/alunos");
   } catch (error) {
-    if (error instanceof AppError) return flashErro(res, "alunos/editar", { id, ...dados }, error);
+    if (error.statusCode) return flashErro(res, "alunos/editar", { id, ...dados }, error);
     next(error);
   }
 });
@@ -200,7 +198,7 @@ router.delete("/alunos/:id", async (req, res, next) => {
     req.flash("sucesso", "Aluno excluído");
     res.redirect("/alunos");
   } catch (error) {
-    if (error instanceof AppError) { req.flash("erro", error.message); return res.redirect("/alunos"); }
+    if (error.statusCode) { req.flash("erro", error.message); return res.redirect("/alunos"); }
     next(error);
   }
 });
@@ -224,7 +222,7 @@ router.post("/turmas", async (req, res, next) => {
     req.flash("sucesso", "Turma cadastrada com sucesso");
     res.redirect("/turmas");
   } catch (error) {
-    if (error instanceof AppError) {
+    if (error.statusCode) {
       return flashErro(res, "turmas/form", dados, error, { cursos: await cursosService.listarTodos() });
     }
     next(error);
@@ -247,7 +245,7 @@ router.put("/turmas/:id", async (req, res, next) => {
     req.flash("sucesso", "Turma atualizada");
     res.redirect("/turmas");
   } catch (error) {
-    if (error instanceof AppError) {
+    if (error.statusCode) {
       return flashErro(res, "turmas/editar", { id, ...dados }, error, { cursos: await cursosService.listarTodos() });
     }
     next(error);
@@ -260,12 +258,11 @@ router.delete("/turmas/:id", async (req, res, next) => {
     req.flash("sucesso", "Turma excluída");
     res.redirect("/turmas");
   } catch (error) {
-    if (error instanceof AppError) { req.flash("erro", error.message); return res.redirect("/turmas"); }
+    if (error.statusCode) { req.flash("erro", error.message); return res.redirect("/turmas"); }
     next(error);
   }
 });
 
-// Matrículas: formulário N-N e lançamento de nota/situação.
 router.get("/matriculas", async (req, res, next) => {
   try { res.render("matriculas/index", { matriculas: await matriculasService.listarTodas() }); }
   catch (error) { next(error); }
@@ -285,13 +282,13 @@ router.post("/matriculas", async (req, res, next) => {
   const dados = { alunoId: Number(req.body.alunoId), turmaId: Number(req.body.turmaId) };
   try {
     if (!Number.isInteger(dados.alunoId) || dados.alunoId < 1 || !Number.isInteger(dados.turmaId) || dados.turmaId < 1) {
-      throw new AppError("Selecione um aluno e uma turma válidos", 400);
+      throw Object.assign(new Error("Selecione um aluno e uma turma válidos"), { statusCode: 400 });
     }
     await matriculasService.criar(dados);
     req.flash("sucesso", "Matrícula realizada!");
     res.redirect("/matriculas");
   } catch (error) {
-    if (error instanceof AppError) {
+    if (error.statusCode) {
       return flashErro(res, "matriculas/form", dados, error, {
         alunos: await alunosService.listarTodos(),
         turmas: await turmasService.listarTodos(),
@@ -308,13 +305,13 @@ router.patch("/matriculas/:id/nota", async (req, res, next) => {
   };
   try {
     if (dados.nota !== undefined && (!Number.isFinite(dados.nota) || dados.nota < 0 || dados.nota > 10)) {
-      throw new AppError("A nota deve ser um número entre 0 e 10", 400);
+      throw Object.assign(new Error("A nota deve ser um número entre 0 e 10"), { statusCode: 400 });
     }
     await matriculasService.lancarNota(Number(req.params.id), dados);
     req.flash("sucesso", "Matrícula atualizada");
     res.redirect("/matriculas");
   } catch (error) {
-    if (error instanceof AppError) { req.flash("erro", error.message); return res.redirect("/matriculas"); }
+    if (error.statusCode) { req.flash("erro", error.message); return res.redirect("/matriculas"); }
     next(error);
   }
 });

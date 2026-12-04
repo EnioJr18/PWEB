@@ -1,6 +1,10 @@
 <% if (flash && flash.sucesso && flash.sucesso.length) { %>
-  <div class="alert success"><%= flash.sucesso[0] %></div>
-<% } %>
-<% if (flash && flash.erro && flash.erro.length) { %>
-  <div class="alert error"><%= flash.erro[0] %></div>
-<% } %>
+  <div class="alert success">
+    <%= flash.sucesso[0] %>
+  </div>
+  <% } %>
+    <% if (flash && flash.erro && flash.erro.length) { %>
+      <div class="alert error">
+        <%= flash.erro[0] %>
+      </div>
+      <% } %>

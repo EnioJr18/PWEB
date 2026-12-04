@@ -1,5 +1,3 @@
-import { AppError } from "../utils/AppError.js";
-
 export class AlunosService {
   constructor(repository, matriculasRepository) {
     this.repository = repository;
@@ -12,16 +10,16 @@ export class AlunosService {
 
   async buscarPorId(id) {
     const aluno = await this.repository.buscarPorId(id);
-    if (!aluno) throw new AppError("Aluno não encontrado", 404);
+    if (!aluno) throw Object.assign(new Error("Aluno não encontrado"), { statusCode: 404 });
     return aluno;
   }
 
   async criar(dados) {
     if (await this.repository.buscarPorEmail(dados.email)) {
-      throw new AppError("Já existe um aluno com esse e-mail", 409);
+      throw Object.assign(new Error("Já existe um aluno com esse e-mail"), { statusCode: 409 });
     }
     if (await this.repository.buscarPorMatricula(dados.matricula)) {
-      throw new AppError("Já existe um aluno com essa matrícula", 409);
+      throw Object.assign(new Error("Já existe um aluno com essa matrícula"), { statusCode: 409 });
     }
     return this.repository.criar(dados);
   }
@@ -31,12 +29,12 @@ export class AlunosService {
 
     if (dados.email && dados.email.toLowerCase() !== aluno.email.toLowerCase()) {
       if (await this.repository.buscarPorEmail(dados.email)) {
-        throw new AppError("Já existe um aluno com esse e-mail", 409);
+        throw Object.assign(new Error("Já existe um aluno com esse e-mail"), { statusCode: 409 });
       }
     }
     if (dados.matricula && dados.matricula !== aluno.matricula) {
       if (await this.repository.buscarPorMatricula(dados.matricula)) {
-        throw new AppError("Já existe um aluno com essa matrícula", 409);
+        throw Object.assign(new Error("Já existe um aluno com essa matrícula"), { statusCode: 409 });
       }
     }
 
@@ -46,7 +44,7 @@ export class AlunosService {
   async remover(id) {
     await this.buscarPorId(id);
     if ((await this.repository.contarMatriculas(id)) > 0) {
-      throw new AppError("Não é possível excluir um aluno que possui matrículas", 409);
+      throw Object.assign(new Error("Não é possível excluir um aluno que possui matrículas"), { statusCode: 409 });
     }
     return this.repository.remover(id);
   }

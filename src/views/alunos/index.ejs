@@ -1,13 +1,53 @@
 <section class="page-heading">
-  <div><p class="eyebrow">CADASTROS</p><h1>Alunos</h1><p class="muted">Gerencie os alunos da escola.</p></div>
+  <div>
+    <p class="eyebrow">CADASTROS</p>
+    <h1>Alunos</h1>
+    <p class="muted">Gerencie os alunos da escola.</p>
+  </div>
   <a class="button primary" href="/alunos/novo">+ Novo aluno</a>
 </section>
 <div class="table-card">
-  <% if (!alunos.length) { %><p class="muted">Nenhum aluno cadastrado.</p><% } else { %>
-    <div class="table-scroll"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Matrícula</th><th>Nascimento</th><th>Ações</th></tr></thead><tbody>
-      <% alunos.forEach(function (aluno) { %>
-        <tr><td><strong><%= aluno.nome %></strong></td><td><%= aluno.email %></td><td><%= aluno.matricula %></td><td><%= new Date(aluno.dataNascimento).toLocaleDateString('pt-BR') %></td><td><div class="actions"><a class="button secondary small" href="/alunos/<%= aluno.id %>/editar">Editar</a><form method="POST" action="/alunos/<%= aluno.id %>?_method=DELETE" onsubmit="return confirm('Excluir este aluno?')"><button class="button danger small" type="submit">Excluir</button></form></div></td></tr>
-      <% }); %>
-    </tbody></table></div>
-  <% } %>
+  <% if (!alunos.length) { %>
+    <p class="muted">Nenhum aluno cadastrado.</p>
+    <% } else { %>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Matrícula</th>
+              <th>Nascimento</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% alunos.forEach(function (aluno) { %>
+              <tr>
+                <td><strong>
+                    <%= aluno.nome %>
+                  </strong></td>
+                <td>
+                  <%= aluno.email %>
+                </td>
+                <td>
+                  <%= aluno.matricula %>
+                </td>
+                <td>
+                  <%= new Date(aluno.dataNascimento).toLocaleDateString('pt-BR') %>
+                </td>
+                <td>
+                  <div class="actions"><a class="button secondary small"
+                      href="/alunos/<%= aluno.id %>/editar">Editar</a>
+                    <form method="POST" action="/alunos/<%= aluno.id %>?_method=DELETE"
+                      onsubmit="return confirm('Excluir este aluno?')"><button class="button danger small"
+                        type="submit">Excluir</button></form>
+                  </div>
+                </td>
+              </tr>
+              <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
 </div>
